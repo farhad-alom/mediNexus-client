@@ -15,10 +15,10 @@ const DEMO_ROLES = [
     badgeStyle: "bg-[#ECFDF3] text-[#054F31]",
     icon: UserCheck,
     title: "Patient Portal",
-    persona: "Amina Rahman (Fictional Demo Patient)",
+    persona: "Amina Rahman • Patient@mail.com",
     description:
       "Browse doctors and Asia/Dhaka slots, book conflict-free appointments, cancel BOOKED visits, track 5s live queue, and view READY lab reports.",
-    flows: "Key Flows: Book Slot, Cancel, Live Serial, Ready Reports",
+    flows: "Password: Patient@mail.com • Flows: Book Slot, Cancel, Live Serial",
     href: "/login",
     cta: "Sign In as Patient",
   },
@@ -27,10 +27,10 @@ const DEMO_ROLES = [
     badgeStyle: "bg-[#EAF2FF] text-[#002979]",
     icon: Headset,
     title: "Receptionist",
-    persona: "Tariq Hasan (Fictional Front Desk Staff)",
+    persona: "Tariq Hasan • Receptionist@mail.com",
     description:
       "Search registered patients, book walk-in slots, check patients into the waiting queue, create lab orders, and mark doctors unavailable.",
-    flows: "Key Flows: Check-In, Doctor Unavailability, Walk-In Booking",
+    flows: "Password: Receptionist@mail.com • Flows: Check-In, Unavailability",
     href: "/login",
     cta: "Sign In as Receptionist",
   },
@@ -39,10 +39,10 @@ const DEMO_ROLES = [
     badgeStyle: "bg-[#E6FAF7] text-[#003732]",
     icon: Stethoscope,
     title: "Doctor / Reviewer",
-    persona: "Dr. Farhana Kabir (Cardiology)",
+    persona: "Dr. Farhana Kabir (Cardiology) • Doctor@mail.com",
     description:
       "View own waiting queue ordered by serial, call next patient atomically, complete active consultations, and approve lab reports to READY.",
-    flows: "Key Flows: Call Next, Complete Visit, Approve Lab Reports",
+    flows: "Password: Doctor@mail.com • Flows: Call Next, Complete, Approve",
     href: "/login",
     cta: "Sign In as Doctor",
   },
@@ -51,10 +51,10 @@ const DEMO_ROLES = [
     badgeStyle: "bg-[#FFFAEB] text-[#7A2E0E]",
     icon: FlaskConical,
     title: "Lab Technician",
-    persona: "Tanvir Ahmed (Senior Lab Technologist)",
+    persona: "Tanvir Ahmed • Lab@mail.com",
     description:
       "Manage the diagnostic test catalog, collect samples (PENDING_SAMPLE → PROCESSING), and submit results for doctor approval.",
-    flows: "Key Flows: Sample Collection, Result Entry, Test Catalog",
+    flows: "Password: Lab@mail.com • Flows: Sample Collection, Result Entry",
     href: "/login",
     cta: "Sign In as Lab Staff",
   },
@@ -107,8 +107,8 @@ export default function DemoAccessGuidePage() {
               </p>
               <p className="mt-0.5 text-xs text-[#003732]">
                 Select any implemented MediNexus role below to sign in and test
-                role-scoped workflows with fictional demo data. No real credentials or
-                passwords are exposed on this public page.
+                role-scoped workflows with fictional demo data (password matches email
+                with a capital first letter).
               </p>
             </div>
           </div>
