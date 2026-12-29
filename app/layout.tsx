@@ -1,15 +1,33 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata } from "next";
+import { Commissioner, Red_Hat_Display, Red_Hat_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
-
-const fontMono = Geist_Mono({
+const redHatDisplay = Red_Hat_Display({
   subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-display",
+});
+
+const commissioner = Commissioner({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-body",
+});
+
+const redHatMono = Red_Hat_Mono({
+  subsets: ["latin"],
+  weight: ["500"],
   variable: "--font-mono",
 });
+
+export const metadata: Metadata = {
+  title: "MediNexus — Healthcare & Diagnostic Center Management System",
+  description:
+    "Conflict-free appointment scheduling, live queue tracking, and clinical coordination.",
+};
 
 export default function RootLayout({
   children,
@@ -20,9 +38,14 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
+      className={cn(
+        "antialiased",
+        redHatDisplay.variable,
+        commissioner.variable,
+        redHatMono.variable
+      )}
     >
-      <body>
+      <body className="min-h-screen bg-[#F7F9FC] font-sans text-[#172B4D]">
         <ThemeProvider>
           <AuthProvider>{children}</AuthProvider>
         </ThemeProvider>
