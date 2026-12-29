@@ -5,6 +5,7 @@ import { CalendarDays, Clock, Stethoscope, Users } from "lucide-react";
 import type { AppointmentItem } from "@/components/appointments/patient-appointments-card";
 import { ReceptionistAppointmentsCard } from "@/components/appointments/receptionist-appointments-card";
 import { ProtectedRoute } from "@/components/auth/protected-route";
+import { CreateDiagnosticOrderCard } from "@/components/diagnostics/create-diagnostic-order-card";
 import {
   DoctorSlotsBrowser,
   type DoctorSlotItem,
@@ -241,6 +242,7 @@ export default function ReceptionistDashboardPage() {
 
           <div className="space-y-6 lg:col-span-4">
             <ReceptionistQueueBoard />
+            <CreateDiagnosticOrderCard />
             <MarkUnavailableCard />
           </div>
         </section>

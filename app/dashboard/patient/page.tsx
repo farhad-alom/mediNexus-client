@@ -8,6 +8,7 @@ import {
 } from "@/components/appointments/patient-appointments-card";
 import { useAuth } from "@/components/auth/auth-provider";
 import { ProtectedRoute } from "@/components/auth/protected-route";
+import { PatientReportsCard } from "@/components/diagnostics/patient-reports-card";
 import {
   DoctorSlotsBrowser,
   type DoctorSlotItem,
@@ -211,7 +212,7 @@ export default function PatientDashboardPage() {
 
           <div className="space-y-6 lg:col-span-4">
             <PatientLiveQueueCard />
-
+            <PatientReportsCard />
             <PatientProfileCard />
           </div>
         </section>

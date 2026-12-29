@@ -45,7 +45,7 @@ export const ROLE_HOME_ROUTE: Record<Role, string> = {
   PATIENT: "/dashboard/patient",
   RECEPTIONIST: "/dashboard/receptionist",
   DOCTOR: "/dashboard/doctor",
-  LAB_STAFF: "/dashboard/patient",
+  LAB_STAFF: "/dashboard/lab",
 };
 
 export const ROLE_NAV_ITEMS: Record<Role, NavItem[]> = {
@@ -85,7 +85,10 @@ export const ROLE_NAV_ITEMS: Record<Role, NavItem[]> = {
       icon: "calendar",
     },
   ],
-  LAB_STAFF: [{ label: "Overview", href: "/dashboard/patient", icon: "dashboard" }],
+  LAB_STAFF: [
+    { label: "Lab Work Queue", href: "/dashboard/lab", icon: "queue" },
+    { label: "Test Catalog", href: "/dashboard/lab?tab=catalog", icon: "availability" },
+  ],
 };
 
 export const DEMO_ACCOUNTS: Array<{
@@ -110,6 +113,12 @@ export const DEMO_ACCOUNTS: Array<{
     role: "DOCTOR",
     label: "Doctor Demo (Cardiology)",
     email: "doctor.cardiology@medinexus.local",
+    password: "Demo@1234",
+  },
+  {
+    role: "LAB_STAFF",
+    label: "Lab Staff Demo",
+    email: "lab.demo@medinexus.local",
     password: "Demo@1234",
   },
 ];
