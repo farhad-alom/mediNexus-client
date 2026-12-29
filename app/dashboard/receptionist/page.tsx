@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CalendarDays, Clock, Stethoscope, Users } from "lucide-react";
 import { ProtectedRoute } from "@/components/auth/protected-route";
 import { AppShell } from "@/components/layout/app-shell";
+import { ReceptionistPatientSearch } from "@/components/patients/receptionist-patient-search";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -93,28 +94,32 @@ export default function ReceptionistDashboardPage() {
 
         {/* 8/4 Main Dashboard Grid */}
         <section className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12">
-          <Card className="lg:col-span-8">
-            <CardHeader>
-              <div>
-                <CardTitle>Today&apos;s Appointments &amp; Check-In</CardTitle>
-                <CardDescription>
-                  Check in arriving patients (BOOKED → WAITING) or book on behalf of a
-                  patient.
-                </CardDescription>
-              </div>
-              <Badge variant="primary">Reception Scope</Badge>
-            </CardHeader>
-            <CardContent>
-              {viewState === "loading" ? (
-                <LoadingSkeleton rows={4} />
-              ) : (
-                <EmptyState
-                  title="Appointment desk is ready"
-                  description="Today's appointments table and check-in controls will connect here in Phase 09–10."
-                />
-              )}
-            </CardContent>
-          </Card>
+          <div className="space-y-6 lg:col-span-8">
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Today&apos;s Appointments &amp; Check-In</CardTitle>
+                  <CardDescription>
+                    Check in arriving patients (BOOKED → WAITING) or book on behalf of a
+                    patient.
+                  </CardDescription>
+                </div>
+                <Badge variant="primary">Reception Scope</Badge>
+              </CardHeader>
+              <CardContent>
+                {viewState === "loading" ? (
+                  <LoadingSkeleton rows={4} />
+                ) : (
+                  <EmptyState
+                    title="Appointment desk is ready"
+                    description="Today's appointments table and check-in controls will connect here in Phase 09–10."
+                  />
+                )}
+              </CardContent>
+            </Card>
+
+            <ReceptionistPatientSearch />
+          </div>
 
           <Card className="lg:col-span-4">
             <CardHeader>

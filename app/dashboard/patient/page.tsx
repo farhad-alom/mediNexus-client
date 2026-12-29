@@ -5,6 +5,7 @@ import { Activity, Bell, CalendarCheck, Clock, Plus } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { ProtectedRoute } from "@/components/auth/protected-route";
 import { AppShell } from "@/components/layout/app-shell";
+import { PatientProfileCard } from "@/components/patients/patient-profile-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -123,29 +124,33 @@ export default function PatientDashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className="lg:col-span-4">
-            <CardHeader>
-              <div>
-                <CardTitle>Live Queue Status</CardTitle>
-                <CardDescription>5-second automatic polling</CardDescription>
-              </div>
-              <Badge variant="teal">Polling Ready</Badge>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="rounded-xl bg-[#0B1F45] p-4 text-white">
-                <p className="text-xs text-[#EEF0FF]">Active Serial</p>
-                <p className="mt-1 font-mono text-2xl font-bold">—</p>
-                <p className="mt-1 text-xs text-[#EEF0FF]/80">
-                  Check in at reception on your appointment day to enter the waiting
-                  queue.
-                </p>
-              </div>
-              <div className="rounded-lg border border-[#E4E7EC] bg-[#F7F9FC] p-3 text-xs text-[#667085]">
-                Privacy guarantee: Patients never see other patients&apos; personal
-                details.
-              </div>
-            </CardContent>
-          </Card>
+          <div className="space-y-6 lg:col-span-4">
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Live Queue Status</CardTitle>
+                  <CardDescription>5-second automatic polling</CardDescription>
+                </div>
+                <Badge variant="teal">Polling Ready</Badge>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="rounded-xl bg-[#0B1F45] p-4 text-white">
+                  <p className="text-xs text-[#EEF0FF]">Active Serial</p>
+                  <p className="mt-1 font-mono text-2xl font-bold">—</p>
+                  <p className="mt-1 text-xs text-[#EEF0FF]/80">
+                    Check in at reception on your appointment day to enter the waiting
+                    queue.
+                  </p>
+                </div>
+                <div className="rounded-lg border border-[#E4E7EC] bg-[#F7F9FC] p-3 text-xs text-[#667085]">
+                  Privacy guarantee: Patients never see other patients&apos; personal
+                  details.
+                </div>
+              </CardContent>
+            </Card>
+
+            <PatientProfileCard />
+          </div>
         </section>
       </AppShell>
     </ProtectedRoute>
