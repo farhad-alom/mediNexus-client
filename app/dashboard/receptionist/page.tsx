@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { CalendarDays, Clock, Stethoscope, Users } from "lucide-react";
 import { ProtectedRoute } from "@/components/auth/protected-route";
+import { DoctorSlotsBrowser } from "@/components/doctors/doctor-slots-browser";
+import { MarkUnavailableCard } from "@/components/doctors/mark-unavailable-card";
 import { AppShell } from "@/components/layout/app-shell";
 import { ReceptionistPatientSearch } from "@/components/patients/receptionist-patient-search";
 import { Badge } from "@/components/ui/badge";
@@ -95,6 +97,16 @@ export default function ReceptionistDashboardPage() {
         {/* 8/4 Main Dashboard Grid */}
         <section className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-8">
+            <DoctorSlotsBrowser
+              onSelectSlot={(doctor, date, slot) =>
+                toast({
+                  title: `Selected ${doctor.name} • ${slot.slotTime}`,
+                  description: `Date ${date} (Serial #${slot.serialNumber}). Walk-in booking connects in Phase 09.`,
+                  variant: "info",
+                })
+              }
+            />
+
             <Card>
               <CardHeader>
                 <div>
@@ -121,28 +133,28 @@ export default function ReceptionistDashboardPage() {
             <ReceptionistPatientSearch />
           </div>
 
-          <Card className="lg:col-span-4">
-            <CardHeader>
-              <div>
-                <CardTitle>Live Queue Overview</CardTitle>
-                <CardDescription>5-second polling monitor</CardDescription>
-              </div>
-              <Badge variant="teal">Active</Badge>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="rounded-xl bg-[#0B1F45] p-4 text-white">
-                <p className="text-xs text-[#EEF0FF]">Currently Serving</p>
-                <p className="mt-1 font-mono text-2xl font-bold">—</p>
-                <p className="mt-1 text-xs text-[#EEF0FF]/80">
-                  Live doctor queue serials appear here once check-ins begin.
-                </p>
-              </div>
-              <div className="rounded-lg border border-[#E4E7EC] bg-[#F7F9FC] p-3 text-xs text-[#667085]">
-                Marking a doctor unavailable cancels BOOKED &amp; WAITING appointments
-                with a reason and blocks new bookings for that date.
-              </div>
-            </CardContent>
-          </Card>
+          <div className="space-y-6 lg:col-span-4">
+            <MarkUnavailableCard />
+
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Live Queue Overview</CardTitle>
+                  <CardDescription>5-second polling monitor</CardDescription>
+                </div>
+                <Badge variant="teal">Active</Badge>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="rounded-xl bg-[#0B1F45] p-4 text-white">
+                  <p className="text-xs text-[#EEF0FF]">Currently Serving</p>
+                  <p className="mt-1 font-mono text-2xl font-bold">—</p>
+                  <p className="mt-1 text-xs text-[#EEF0FF]/80">
+                    Live doctor queue serials appear here once check-ins begin.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </section>
 
         <ConfirmDialog

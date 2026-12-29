@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Activity, Bell, CalendarCheck, Clock, Plus } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { ProtectedRoute } from "@/components/auth/protected-route";
+import { DoctorSlotsBrowser } from "@/components/doctors/doctor-slots-browser";
 import { AppShell } from "@/components/layout/app-shell";
 import { PatientProfileCard } from "@/components/patients/patient-profile-card";
 import { Badge } from "@/components/ui/badge";
@@ -101,28 +102,40 @@ export default function PatientDashboardPage() {
 
         {/* 8/4 Main Dashboard Grid */}
         <section className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12">
-          <Card className="lg:col-span-8">
-            <CardHeader>
-              <div>
-                <CardTitle>My Appointments</CardTitle>
-                <CardDescription>
-                  View booked slots, serial numbers, and cancellation options (BOOKED
-                  only).
-                </CardDescription>
-              </div>
-              <Badge variant="primary">Patient Scope</Badge>
-            </CardHeader>
-            <CardContent>
-              {viewState === "loading" ? (
-                <LoadingSkeleton rows={3} />
-              ) : (
-                <EmptyState
-                  title="No appointments loaded yet"
-                  description="Once Phase 08–09 appointment APIs are connected, your booked visits and serial numbers will appear here."
-                />
-              )}
-            </CardContent>
-          </Card>
+          <div className="space-y-6 lg:col-span-8">
+            <DoctorSlotsBrowser
+              onSelectSlot={(doctor, date, slot) =>
+                toast({
+                  title: `Selected ${doctor.name} • ${slot.slotTime}`,
+                  description: `Date ${date} (Serial #${slot.serialNumber}). Booking confirmation connects in Phase 09.`,
+                  variant: "info",
+                })
+              }
+            />
+
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>My Appointments</CardTitle>
+                  <CardDescription>
+                    View booked slots, serial numbers, and cancellation options (BOOKED
+                    only).
+                  </CardDescription>
+                </div>
+                <Badge variant="primary">Patient Scope</Badge>
+              </CardHeader>
+              <CardContent>
+                {viewState === "loading" ? (
+                  <LoadingSkeleton rows={3} />
+                ) : (
+                  <EmptyState
+                    title="No appointments loaded yet"
+                    description="Once Phase 09 appointment booking APIs are connected, your booked visits and serial numbers will appear here."
+                  />
+                )}
+              </CardContent>
+            </Card>
+          </div>
 
           <div className="space-y-6 lg:col-span-4">
             <Card>
