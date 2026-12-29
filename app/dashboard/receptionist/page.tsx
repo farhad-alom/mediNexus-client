@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CalendarDays, Clock, Stethoscope, Users } from "lucide-react";
 import type { AppointmentItem } from "@/components/appointments/patient-appointments-card";
 import { ReceptionistAppointmentsCard } from "@/components/appointments/receptionist-appointments-card";
+import { AuditLogViewerCard } from "@/components/audit/audit-log-card";
 import { ProtectedRoute } from "@/components/auth/protected-route";
 import { CreateDiagnosticOrderCard } from "@/components/diagnostics/create-diagnostic-order-card";
 import {
@@ -244,6 +245,7 @@ export default function ReceptionistDashboardPage() {
             <ReceptionistQueueBoard />
             <CreateDiagnosticOrderCard />
             <MarkUnavailableCard />
+            <AuditLogViewerCard />
           </div>
         </section>
 
