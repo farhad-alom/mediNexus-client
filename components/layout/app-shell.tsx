@@ -3,27 +3,77 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Menu, ShieldCheck, X } from "lucide-react";
+import {
+  Activity,
+  CalendarDays,
+  ChevronRight,
+  Hospital,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ShieldCheck,
+  Stethoscope,
+  X,
+} from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
-import { Button } from "@/components/ui/button";
-import { ROLE_LABELS, ROLE_NAV_ITEMS } from "@/lib/permissions";
+import {
+  ROLE_LABELS,
+  ROLE_NAV_ITEMS,
+  ROLE_PORTAL_SUBTITLE,
+  ROLE_SECTION_LABEL,
+  type NavItem,
+} from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
 interface AppShellProps {
   title: string;
+  breadcrumbSection: string;
   subtitle?: string;
+  actions?: ReactNode;
   children: ReactNode;
 }
 
-export function AppShell({ title, subtitle, children }: AppShellProps) {
+function NavIcon({ icon }: { icon: NavItem["icon"] }) {
+  switch (icon) {
+    case "calendar":
+      return <CalendarDays className="h-4 w-4 shrink-0" />;
+    case "queue":
+      return <Activity className="h-4 w-4 shrink-0" />;
+    case "availability":
+      return <Stethoscope className="h-4 w-4 shrink-0" />;
+    default:
+      return <LayoutDashboard className="h-4 w-4 shrink-0" />;
+  }
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
+}
+
+export function AppShell({
+  title,
+  breadcrumbSection,
+  subtitle,
+  actions,
+  children,
+}: AppShellProps) {
   const { user, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   if (!user) return null;
 
   const navItems = ROLE_NAV_ITEMS[user.role] ?? [];
+  const initials = getInitials(user.name);
 
   async function handleLogout() {
     await logout();
@@ -32,142 +82,228 @@ export function AppShell({ title, subtitle, children }: AppShellProps) {
 
   return (
     <div className="flex min-h-screen w-full bg-[#F7F9FC] text-[#172B4D]">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-[#0B1F45] text-white lg:flex">
-        <div className="flex h-16 items-center gap-2.5 border-b border-white/10 px-6">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#155EEF] font-bold text-white">
-            M
-          </div>
-          <div>
-            <p className="text-base font-semibold tracking-tight">MediNexus</p>
-            <p className="text-[11px] text-slate-300">Dhaka Main Branch</p>
-          </div>
-        </div>
+      {/* Desktop Collapsible Navy Sidebar (matches Stitch Phase 05) */}
+      <aside
+        className={cn(
+          "hidden shrink-0 flex-col justify-between border-r border-white/15 bg-[#0B1F45] text-white transition-[width] duration-150 lg:flex",
+          collapsed ? "w-20" : "w-64"
+        )}
+      >
+        <div className="flex flex-col gap-4 p-4">
+          {/* Brand Header */}
+          <div className="flex items-center justify-between gap-2 px-1 py-1">
+            <Link href="/" className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#155EEF] text-white">
+                <Hospital className="h-5 w-5" />
+              </span>
+              {!collapsed && (
+                <div className="min-w-0">
+                  <p className="truncate font-heading text-sm font-bold text-white">
+                    MediNexus
+                  </p>
+                  <p className="truncate text-[11px] text-[#EEF0FF]">
+                    {ROLE_PORTAL_SUBTITLE[user.role]}
+                  </p>
+                </div>
+              )}
+            </Link>
 
-        <nav className="flex-1 space-y-1 px-3 py-4" aria-label="Role navigation">
-          {navItems.map((item) => {
-            const baseHref = item.href.split("?")[0];
-            const isActive = pathname === baseHref && item.href === baseHref;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                  isActive
-                    ? "bg-[#155EEF] text-white"
-                    : "text-slate-200 hover:bg-white/10 hover:text-white"
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="border-t border-white/10 p-4">
-          <div className="mb-3 rounded-lg bg-white/5 px-3 py-2.5">
-            <p className="truncate text-sm font-medium text-white">{user.name}</p>
-            <p className="truncate text-xs text-slate-300">{user.email}</p>
-            <span className="mt-1.5 inline-flex items-center gap-1 rounded bg-[#155EEF]/30 px-2 py-0.5 text-[11px] font-medium text-blue-100">
-              <ShieldCheck className="h-3 w-3" />
-              {ROLE_LABELS[user.role]}
-            </span>
+            <button
+              type="button"
+              onClick={() => setCollapsed((prev) => !prev)}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className="hidden h-8 w-8 items-center justify-center rounded text-[#EEF0FF] hover:bg-[#155EEF]/20 hover:text-white lg:inline-flex"
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="h-4 w-4" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" />
+              )}
+            </button>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleLogout}
-            className="w-full justify-start gap-2 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-          >
-            <LogOut className="h-4 w-4" />
-            Sign out
-          </Button>
-        </div>
-      </aside>
 
-      {/* Mobile Drawer */}
-      {mobileNavOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-slate-900/50"
-            onClick={() => setMobileNavOpen(false)}
-          />
-          <aside className="relative z-10 flex w-72 flex-col bg-[#0B1F45] text-white">
-            <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
-              <span className="text-base font-semibold">MediNexus</span>
-              <button
-                type="button"
-                aria-label="Close navigation"
-                onClick={() => setMobileNavOpen(false)}
-                className="rounded-md p-1.5 text-slate-200 hover:bg-white/10"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <nav className="flex-1 space-y-1 px-3 py-4">
-              {navItems.map((item) => (
+          {/* Role-Specific Navigation */}
+          <nav aria-label="Role navigation" className="flex flex-col gap-1">
+            {!collapsed && (
+              <span className="px-2.5 pt-1 pb-1.5 text-[11px] font-semibold tracking-wider text-[#EEF0FF]/80 uppercase">
+                {ROLE_SECTION_LABEL[user.role]}
+              </span>
+            )}
+            {navItems.map((item) => {
+              const baseHref = item.href.split("?")[0];
+              const isActive = pathname === baseHref && item.href === baseHref;
+              return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => setMobileNavOpen(false)}
-                  className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"
+                  title={collapsed ? item.label : undefined}
+                  className={cn(
+                    "flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-sm font-semibold transition-colors",
+                    isActive
+                      ? "bg-[#155EEF] text-white"
+                      : "text-[#EEF0FF] hover:bg-[#155EEF]/20 hover:text-white",
+                    collapsed && "justify-center"
+                  )}
                 >
-                  {item.label}
+                  <NavIcon icon={item.icon} />
+                  {!collapsed && <span className="truncate">{item.label}</span>}
                 </Link>
-              ))}
-            </nav>
-            <div className="border-t border-white/10 p-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleLogout}
-                className="w-full justify-start gap-2 border-white/20 bg-transparent text-white hover:bg-white/10"
-              >
-                <LogOut className="h-4 w-4" />
-                Sign out
-              </Button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Sidebar Footer Scope & Sign Out */}
+        <div className="space-y-2 border-t border-white/15 p-4">
+          <div
+            className={cn(
+              "flex items-center gap-2.5 rounded-lg bg-[#155EEF]/15 px-2.5 py-2",
+              collapsed && "justify-center"
+            )}
+          >
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[#0F9D91]" />
+            {!collapsed && (
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold text-white">
+                  {ROLE_LABELS[user.role]} Scope
+                </p>
+                <p className="truncate text-[11px] text-[#EEF0FF]/80">
+                  Dhaka Main Branch
+                </p>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            title={collapsed ? "Sign out" : undefined}
+            className={cn(
+              "flex w-full items-center gap-2 rounded-lg border border-white/20 px-2.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/10",
+              collapsed && "justify-center"
+            )}
+          >
+            <LogOut className="h-4 w-4 shrink-0" />
+            {!collapsed && <span>Sign Out</span>}
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileNavOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-[#0B1F45]/50"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <aside className="relative z-10 flex w-72 flex-col justify-between bg-[#0B1F45] p-4 text-white">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between border-b border-white/15 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#155EEF] text-white">
+                    <Hospital className="h-4 w-4" />
+                  </span>
+                  <span className="font-heading text-base font-bold">MediNexus</span>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close navigation"
+                  onClick={() => setMobileNavOpen(false)}
+                  className="rounded-md p-1.5 text-slate-200 hover:bg-white/10"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <nav className="flex flex-col gap-1">
+                {navItems.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileNavOpen(false)}
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-semibold text-[#EEF0FF] hover:bg-[#155EEF]/20 hover:text-white"
+                  >
+                    <NavIcon icon={item.icon} />
+                    <span>{item.label}</span>
+                  </Link>
+                ))}
+              </nav>
             </div>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex w-full items-center gap-2 rounded-lg border border-white/20 px-3 py-2.5 text-xs font-semibold text-white hover:bg-white/10"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>Sign Out</span>
+            </button>
           </aside>
         </div>
       )}
 
-      {/* Main Content Area (Full remaining width) */}
+      {/* Main Viewport Column (Full remaining width) */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+        {/* Shared Sticky Topbar */}
+        <header className="sticky top-0 z-20 flex w-full items-center justify-between gap-4 border-b border-[#E4E7EC] bg-white px-4 py-2.5 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               aria-label="Open navigation"
               onClick={() => setMobileNavOpen(true)}
-              className="rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E4E7EC] bg-white text-[#172B4D] hover:bg-[#F1F5F9] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div>
-              <h1 className="text-lg font-semibold text-[#0B1F45]">{title}</h1>
-              {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
+
+            <div className="min-w-0">
+              <nav
+                aria-label="Breadcrumb"
+                className="flex items-center gap-1 text-xs font-semibold text-[#667085]"
+              >
+                <span className="truncate">Dhaka Main Branch</span>
+                <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate text-[#0B1F45]">{breadcrumbSection}</span>
+              </nav>
+              <h1 className="truncate font-heading text-xl font-semibold text-[#0B1F45]">
+                {title}
+              </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="hidden rounded-full bg-[#EAF2FF] px-3 py-1 text-xs font-medium text-[#155EEF] sm:inline-flex">
-              {ROLE_LABELS[user.role]}
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleLogout}
-              className="gap-1.5 lg:hidden"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign out
-            </Button>
+          <div className="flex items-center gap-2.5">
+            <div className="hidden items-center gap-1.5 rounded-lg border border-[#E4E7EC] bg-[#EAF2FF] px-3 py-1.5 text-xs font-semibold text-[#002979] sm:flex">
+              <MapPin className="h-3.5 w-3.5" />
+              <span>Asia/Dhaka</span>
+            </div>
+
+            <div className="flex items-center gap-2 rounded-lg border border-[#E4E7EC] bg-white py-1 pr-3 pl-1.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#006A62] text-xs font-semibold text-white">
+                {initials}
+              </span>
+              <div className="hidden text-left sm:block">
+                <p className="text-xs leading-tight font-semibold text-[#0B1F45]">
+                  {user.name}
+                </p>
+                <p className="text-[11px] leading-tight text-[#667085]">
+                  {ROLE_LABELS[user.role]}
+                </p>
+              </div>
+            </div>
           </div>
         </header>
 
-        <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        {/* Main Fluid Content */}
+        <main className="flex w-full flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+          {(subtitle || actions) && (
+            <section className="flex flex-wrap items-center justify-between gap-4">
+              {subtitle && <p className="text-sm text-[#667085]">{subtitle}</p>}
+              {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+            </section>
+          )}
+
+          {children}
+        </main>
       </div>
     </div>
   );

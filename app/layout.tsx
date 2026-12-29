@@ -3,6 +3,7 @@ import { Commissioner, Red_Hat_Display, Red_Hat_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { ThemeProvider } from "@/components/theme-provider";
+import { ToastProvider } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 const redHatDisplay = Red_Hat_Display({
@@ -47,7 +48,9 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-[#F7F9FC] font-sans text-[#172B4D]">
         <ThemeProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <ToastProvider>
+            <AuthProvider>{children}</AuthProvider>
+          </ToastProvider>
         </ThemeProvider>
       </body>
     </html>

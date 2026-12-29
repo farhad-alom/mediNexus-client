@@ -17,7 +17,7 @@ export interface AuthUser {
 export interface NavItem {
   label: string;
   href: string;
-  description?: string;
+  icon: "dashboard" | "calendar" | "queue" | "availability";
 }
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -25,6 +25,20 @@ export const ROLE_LABELS: Record<Role, string> = {
   RECEPTIONIST: "Receptionist",
   DOCTOR: "Doctor",
   LAB_STAFF: "Lab Staff",
+};
+
+export const ROLE_PORTAL_SUBTITLE: Record<Role, string> = {
+  PATIENT: "Patient Portal",
+  RECEPTIONIST: "Front Desk",
+  DOCTOR: "Clinician Portal",
+  LAB_STAFF: "Lab Workbench",
+};
+
+export const ROLE_SECTION_LABEL: Record<Role, string> = {
+  PATIENT: "MY HEALTH",
+  RECEPTIONIST: "RECEPTION DESK",
+  DOCTOR: "CLINICAL PRACTICE",
+  LAB_STAFF: "DIAGNOSTICS",
 };
 
 export const ROLE_HOME_ROUTE: Record<Role, string> = {
@@ -36,20 +50,42 @@ export const ROLE_HOME_ROUTE: Record<Role, string> = {
 
 export const ROLE_NAV_ITEMS: Record<Role, NavItem[]> = {
   PATIENT: [
-    { label: "Overview", href: "/dashboard/patient" },
-    { label: "Book Appointment", href: "/dashboard/patient?tab=book" },
-    { label: "Live Queue", href: "/dashboard/patient?tab=queue" },
+    { label: "Home", href: "/dashboard/patient", icon: "dashboard" },
+    {
+      label: "Book Appointment",
+      href: "/dashboard/patient?tab=book",
+      icon: "calendar",
+    },
+    { label: "Live Queue", href: "/dashboard/patient?tab=queue", icon: "queue" },
   ],
   RECEPTIONIST: [
-    { label: "Today's Desk", href: "/dashboard/receptionist" },
-    { label: "Book for Patient", href: "/dashboard/receptionist?tab=book" },
-    { label: "Doctor Availability", href: "/dashboard/receptionist?tab=availability" },
+    { label: "Overview", href: "/dashboard/receptionist", icon: "dashboard" },
+    {
+      label: "Appointments & Check-In",
+      href: "/dashboard/receptionist?tab=appointments",
+      icon: "calendar",
+    },
+    {
+      label: "Live Queue",
+      href: "/dashboard/receptionist?tab=queue",
+      icon: "queue",
+    },
+    {
+      label: "Doctor Availability",
+      href: "/dashboard/receptionist?tab=availability",
+      icon: "availability",
+    },
   ],
   DOCTOR: [
-    { label: "My Queue", href: "/dashboard/doctor" },
-    { label: "Today's Schedule", href: "/dashboard/doctor?tab=schedule" },
+    { label: "Overview", href: "/dashboard/doctor", icon: "dashboard" },
+    { label: "My Queue", href: "/dashboard/doctor?tab=queue", icon: "queue" },
+    {
+      label: "Today's Schedule",
+      href: "/dashboard/doctor?tab=schedule",
+      icon: "calendar",
+    },
   ],
-  LAB_STAFF: [{ label: "Lab Queue", href: "/dashboard/patient" }],
+  LAB_STAFF: [{ label: "Overview", href: "/dashboard/patient", icon: "dashboard" }],
 };
 
 export const DEMO_ACCOUNTS: Array<{
