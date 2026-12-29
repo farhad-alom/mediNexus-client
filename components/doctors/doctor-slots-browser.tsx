@@ -54,10 +54,14 @@ function getDoctorInitials(name: string): string {
 }
 
 interface DoctorSlotsBrowserProps {
+  refreshTrigger?: number;
   onSelectSlot?: (doctor: DoctorSummary, date: string, slot: DoctorSlotItem) => void;
 }
 
-export function DoctorSlotsBrowser({ onSelectSlot }: DoctorSlotsBrowserProps) {
+export function DoctorSlotsBrowser({
+  refreshTrigger = 0,
+  onSelectSlot,
+}: DoctorSlotsBrowserProps) {
   const [doctors, setDoctors] = useState<DoctorSummary[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [specialtyFilter, setSpecialtyFilter] = useState("ALL");
@@ -124,7 +128,7 @@ export function DoctorSlotsBrowser({ onSelectSlot }: DoctorSlotsBrowserProps) {
     return () => {
       active = false;
     };
-  }, [selectedDoctorId, selectedDate]);
+  }, [selectedDoctorId, selectedDate, refreshTrigger]);
 
   const specialties = useMemo(() => {
     const unique = Array.from(new Set(doctors.map((d) => d.specialty))).sort();
