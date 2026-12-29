@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, FileCheck2 } from "lucide-react";
+import { CheckCircle2, FileCheck2, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -64,7 +64,7 @@ export function DoctorReportsApprovalCard() {
       await apiFetch(`/diagnostics/orders/${id}/approve`, { method: "POST" });
       await loadReports();
       toast({
-        title: "Report approved",
+        title: "Report approved & released",
         description: "Status updated to READY and visible to patient.",
         variant: "success",
       });
@@ -83,13 +83,21 @@ export function DoctorReportsApprovalCard() {
     <Card>
       <CardHeader>
         <div>
-          <CardTitle>Lab Reports Awaiting Approval</CardTitle>
-          <CardDescription>Only doctors can approve reports to READY</CardDescription>
+          <CardTitle>Diagnostic Report Review &amp; Approval</CardTitle>
+          <CardDescription>
+            Only authorized doctors can approve reports to READY
+          </CardDescription>
         </div>
-        <Badge variant="teal">
-          <FileCheck2 className="h-3 w-3" />
-          {reports.length} pending
-        </Badge>
+        <div className="flex items-center gap-2">
+          <Badge variant="success">
+            <ShieldCheck className="h-3 w-3" />
+            RBAC: Authorized Reviewer
+          </Badge>
+          <Badge variant="teal">
+            <FileCheck2 className="h-3 w-3" />
+            {reports.length} awaiting
+          </Badge>
+        </div>
       </CardHeader>
       <CardContent>
         {loading ? (
@@ -104,15 +112,22 @@ export function DoctorReportsApprovalCard() {
             {reports.map((r) => (
               <div
                 key={r.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E4E7EC] bg-[#F7F9FC] p-4"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#155EEF]/30 bg-[#F7F9FC] p-4"
               >
-                <div>
-                  <p className="font-mono text-xs font-semibold text-[#155EEF]">
-                    {r.orderCode} • {r.test.name}
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-semibold text-[#155EEF]">
+                      {r.orderCode}
+                    </span>
+                    <Badge variant="teal">AWAITING_APPROVAL</Badge>
+                  </div>
+                  <p className="font-heading text-sm font-bold text-[#0B1F45]">
+                    {r.patient.name} • {r.test.name}
                   </p>
-                  <p className="font-semibold text-[#0B1F45]">{r.patient.name}</p>
                   {r.resultText && (
-                    <p className="mt-1 text-xs text-[#667085]">Result: {r.resultText}</p>
+                    <p className="rounded-lg border border-[#E4E7EC] bg-white px-3 py-2 font-mono text-xs text-[#172B4D]">
+                      {r.resultText}
+                    </p>
                   )}
                 </div>
                 <Button
@@ -123,7 +138,7 @@ export function DoctorReportsApprovalCard() {
                   className="gap-1.5 bg-[#067647] text-white hover:bg-[#054F31]"
                 >
                   <CheckCircle2 className="h-4 w-4" />
-                  {approvingId === r.id ? "Approving..." : "Approve Report"}
+                  {approvingId === r.id ? "Approving..." : "Approve & Release to Patient"}
                 </Button>
               </div>
             ))}
