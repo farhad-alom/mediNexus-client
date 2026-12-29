@@ -100,25 +100,25 @@ export const DEMO_ACCOUNTS: Array<{
   {
     role: "PATIENT",
     label: "Patient Demo",
-    email: "Patient@mail.com",
-    password: "Patient@mail.com",
+    email: "patient.demo@medinexus.local",
+    password: "Demo@1234",
   },
   {
     role: "RECEPTIONIST",
     label: "Receptionist Demo",
-    email: "Receptionist@mail.com",
-    password: "Receptionist@mail.com",
+    email: "receptionist.demo@medinexus.local",
+    password: "Demo@1234",
   },
   {
     role: "DOCTOR",
     label: "Doctor Demo (Cardiology)",
-    email: "Doctor@mail.com",
-    password: "Doctor@mail.com",
+    email: "doctor.cardiology@medinexus.local",
+    password: "Demo@1234",
   },
   {
     role: "LAB_STAFF",
     label: "Lab Staff Demo",
-    email: "Lab@mail.com",
-    password: "Lab@mail.com",
+    email: "lab.demo@medinexus.local",
+    password: "Demo@1234",
   },
 ];

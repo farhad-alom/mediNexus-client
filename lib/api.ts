@@ -51,8 +51,13 @@ export class ApiClientError extends Error {
   }
 }
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:5000/api/v1";
+const configuredApiBaseUrl = process.env.NEXT_PUBLIC_API_URL
+  ?.replace(/^\uFEFF/, "")
+  .trim();
+
+export const API_BASE_URL = configuredApiBaseUrl
+  ? configuredApiBaseUrl.replace(/\/+$/, "")
+  : "http://localhost:5000/api/v1";
 
 const ACCESS_TOKEN_KEY = "medinexus_access_token";
 
