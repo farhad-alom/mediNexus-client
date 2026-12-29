@@ -1,9 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { UserCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingSkeleton } from "@/components/ui/state-views";
+import { useToast } from "@/components/ui/toast";
+import { apiFetch, ApiClientError } from "@/lib/api";
 import type { AppointmentItem } from "@/components/appointments/patient-appointments-card";
 
 function statusBadgeVariant(status: AppointmentItem["status"]) {
@@ -38,7 +42,35 @@ export function ReceptionistAppointmentsCard({
   error,
   onRefresh,
 }: ReceptionistAppointmentsCardProps) {
+  const { toast } = useToast();
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [checkingInId, setCheckingInId] = useState<string | null>(null);
+
+  async function handleCheckIn(appointmentId: string) {
+    if (checkingInId) return;
+    setCheckingInId(appointmentId);
+    try {
+      const res = await apiFetch<{ appointment: AppointmentItem }>(
+        `/queue/${appointmentId}/check-in`,
+        { method: "POST" }
+      );
+      await onRefresh();
+      toast({
+        title: `Checked in (Serial #${res.data.appointment.serialNumber})`,
+        description: "Patient moved to WAITING queue.",
+        variant: "success",
+      });
+    } catch (err) {
+      toast({
+        title: "Check-in failed",
+        description:
+          err instanceof ApiClientError ? err.message : "Could not check in patient.",
+        variant: "error",
+      });
+    } finally {
+      setCheckingInId(null);
+    }
+  }
 
   const filtered =
     statusFilter === "ALL"
@@ -100,6 +132,7 @@ export function ReceptionistAppointmentsCard({
                   <th className="px-4 py-3">Patient</th>
                   <th className="px-4 py-3">Doctor</th>
                   <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E4E7EC] bg-white">
@@ -131,6 +164,22 @@ export function ReceptionistAppointmentsCard({
                       <Badge variant={statusBadgeVariant(appt.status)}>
                         {appt.status}
                       </Badge>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      {appt.status === "BOOKED" ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={checkingInId === appt.id}
+                          onClick={() => handleCheckIn(appt.id)}
+                          className="gap-1 bg-[#155EEF] text-white hover:bg-[#0B1F45]"
+                        >
+                          <UserCheck className="h-3.5 w-3.5" />
+                          {checkingInId === appt.id ? "Checking in..." : "Check In"}
+                        </Button>
+                      ) : (
+                        <span className="text-xs text-[#667085]">—</span>
+                      )}
                     </td>
                   </tr>
                 ))}

@@ -15,8 +15,9 @@ import {
 } from "@/components/doctors/doctor-slots-browser";
 import { AppShell } from "@/components/layout/app-shell";
 import { PatientProfileCard } from "@/components/patients/patient-profile-card";
+import { PatientLiveQueueCard } from "@/components/queue/patient-live-queue-card";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { PlaceholderMetricCard } from "@/components/ui/state-views";
 import { useToast } from "@/components/ui/toast";
@@ -209,28 +210,7 @@ export default function PatientDashboardPage() {
           </div>
 
           <div className="space-y-6 lg:col-span-4">
-            <Card>
-              <CardHeader>
-                <div>
-                  <CardTitle>Live Queue Status</CardTitle>
-                  <CardDescription>5-second automatic polling</CardDescription>
-                </div>
-                <Badge variant="teal">Phase 10</Badge>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="rounded-xl bg-[#0B1F45] p-4 text-white">
-                  <p className="text-xs text-[#EEF0FF]">Active Serial</p>
-                  <p className="mt-1 font-mono text-2xl font-bold">
-                    {nextAppt ? `#${nextAppt.serialNumber}` : "—"}
-                  </p>
-                  <p className="mt-1 text-xs text-[#EEF0FF]/80">
-                    {nextAppt
-                      ? `Status: ${nextAppt.status} • ${nextAppt.doctor.user.name}`
-                      : "Book an appointment and check in at reception to enter the queue."}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+            <PatientLiveQueueCard />
 
             <PatientProfileCard />
           </div>

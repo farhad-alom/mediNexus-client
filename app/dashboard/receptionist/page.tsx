@@ -13,6 +13,7 @@ import {
 import { MarkUnavailableCard } from "@/components/doctors/mark-unavailable-card";
 import { AppShell } from "@/components/layout/app-shell";
 import { ReceptionistPatientSearch } from "@/components/patients/receptionist-patient-search";
+import { ReceptionistQueueBoard } from "@/components/queue/receptionist-queue-board";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/dialog";
@@ -239,6 +240,7 @@ export default function ReceptionistDashboardPage() {
           </div>
 
           <div className="space-y-6 lg:col-span-4">
+            <ReceptionistQueueBoard />
             <MarkUnavailableCard />
           </div>
         </section>
