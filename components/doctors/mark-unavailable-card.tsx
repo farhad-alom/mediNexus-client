@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { AlertTriangle } from "lucide-react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { AlertTriangle, CalendarOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +9,16 @@ import { ConfirmDialog } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import { apiFetch, ApiClientError } from "@/lib/api";
 import type { DoctorSummary } from "@/components/doctors/doctor-slots-browser";
+
+interface UnavailabilityItem {
+  id: string;
+  date: string;
+  reason: string;
+  doctor: {
+    specialty: string;
+    user: { name: string };
+  };
+}
 
 function getDhakaToday(): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -22,26 +32,45 @@ function getDhakaToday(): string {
 export function MarkUnavailableCard() {
   const { toast } = useToast();
   const [doctors, setDoctors] = useState<DoctorSummary[]>([]);
+  const [unavailabilities, setUnavailabilities] = useState<UnavailabilityItem[]>([]);
   const [doctorId, setDoctorId] = useState("");
   const [date, setDate] = useState(() => getDhakaToday());
   const [reason, setReason] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const loadUnavailabilities = useCallback(async () => {
+    try {
+      const res = await apiFetch<{ unavailabilities: UnavailabilityItem[] }>(
+        "/doctors/unavailabilities"
+      );
+      setUnavailabilities(res.data.unavailabilities);
+    } catch {
+      // Non-blocking
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
-    async function load() {
+    async function init() {
       try {
-        const res = await apiFetch<{ doctors: DoctorSummary[] }>("/doctors");
-        if (active && res.data.doctors.length > 0) {
-          setDoctors(res.data.doctors);
-          setDoctorId(res.data.doctors[0].id);
+        const [docRes, unavailRes] = await Promise.all([
+          apiFetch<{ doctors: DoctorSummary[] }>("/doctors"),
+          apiFetch<{ unavailabilities: UnavailabilityItem[] }>(
+            "/doctors/unavailabilities"
+          ),
+        ]);
+        if (!active) return;
+        if (docRes.data.doctors.length > 0) {
+          setDoctors(docRes.data.doctors);
+          setDoctorId(docRes.data.doctors[0].id);
         }
+        setUnavailabilities(unavailRes.data.unavailabilities);
       } catch {
-        // Handled by parent or empty state
+        // Handled gracefully
       }
     }
-    void load();
+    void init();
     return () => {
       active = false;
     };
@@ -72,6 +101,7 @@ export function MarkUnavailableCard() {
       );
       setConfirmOpen(false);
       setReason("");
+      await loadUnavailabilities();
       toast({
         title: "Doctor marked unavailable",
         description: `${res.data.cancelledCount} active appointment(s) cancelled with notice.`,
@@ -93,7 +123,7 @@ export function MarkUnavailableCard() {
     <Card>
       <CardHeader>
         <div>
-          <CardTitle>Mark Doctor Unavailable</CardTitle>
+          <CardTitle>Doctor Leave &amp; Unavailability</CardTitle>
           <CardDescription>
             Cancels BOOKED &amp; WAITING appointments with reason and blocks new
             bookings.
@@ -104,7 +134,7 @@ export function MarkUnavailableCard() {
           Receptionist
         </Badge>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-5">
         <form onSubmit={handleFormSubmit} className="space-y-3">
           <div>
             <label
@@ -167,11 +197,45 @@ export function MarkUnavailableCard() {
           <Button
             type="submit"
             disabled={doctors.length === 0}
-            className="w-full bg-[#B54708] text-white hover:bg-[#7A2E0E]"
+            className="w-full gap-1.5 bg-[#B54708] text-white hover:bg-[#7A2E0E]"
           >
+            <CalendarOff className="h-4 w-4" />
             Mark Unavailable &amp; Cancel Visits
           </Button>
         </form>
+
+        {/* Upcoming Leave & Blocked Dates (matches Stitch Phase 08) */}
+        <div className="space-y-2 border-t border-[#E4E7EC] pt-4">
+          <p className="text-xs font-semibold text-[#0B1F45]">
+            Upcoming Blocked Dates
+          </p>
+          {unavailabilities.length === 0 ? (
+            <p className="text-xs text-[#667085]">
+              No upcoming doctor unavailabilities recorded.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {unavailabilities.slice(0, 4).map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-start justify-between gap-2 rounded-lg border border-[#E4E7EC] bg-[#F7F9FC] p-3"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-[#0B1F45]">
+                      {item.doctor.user.name} • {item.date}
+                    </p>
+                    <p className="mt-0.5 truncate text-[11px] text-[#667085]">
+                      {item.reason}
+                    </p>
+                  </div>
+                  <Badge variant="warning" className="shrink-0">
+                    Blocked
+                  </Badge>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
         <ConfirmDialog
           open={confirmOpen}
